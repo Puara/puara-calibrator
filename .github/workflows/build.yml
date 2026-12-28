@@ -17,9 +17,21 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick
       - run: tests/run.sh
 
+  # score builds without the object "IMU Calibration", but the application cannot
+  # calibrate without it.
+  object:
+    name: Find the calibration in score-addon-puara
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL -o /dev/null https://raw.githubusercontent.com/ossia/score-addon-puara/master/Puara/ImuCalibrationAvnd.hpp || {
+            echo "::error::score-addon-puara does not have the object IMU Calibration yet (pull request 95)."
+            exit 1
+          }
+
   package:
     name: Package for ${{ matrix.platform }}
-    needs: scripts
+    needs: [scripts, object]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

@@ -2,9 +2,11 @@
 
 An application that calibrates the motion sensors of a digital musical instrument (an accelerometer, a gyroscope, and a magnetometer, together called an IMU). It shows the raw readings, leads the performer through a calibration of less than a minute, tells in plain words if the result is good, and saves it on the instrument.
 
-It works with any IMU. The order, the signs, and the units of the axes do not matter, because the calibration finds them. The mathematics are those of [puara-gestures](https://github.com/Puara/puara-gestures/blob/main/docs/imu-calibration.md), which also runs on the instrument. An instrument can therefore calibrate itself with a button, without this application, and give the same result.
+It works with any IMU. The order, the signs, and the units of the axes do not matter, because the calibration finds them. The mathematics are those of [puara-gestures](https://github.com/Puara/puara-gestures/blob/development/docs/imu-calibration.md), which also runs on the instrument. An instrument can therefore calibrate itself with a button, without this application, and give the same result.
 
 > **State of the project.** Version 0.1.0 was tested with a simulated instrument on Linux. We have not tested it with a real one yet.
+>
+> The application and the firmware example need two changes that are still under review: the calibration in [puara-gestures #177](https://github.com/Puara/puara-gestures/pull/177), and the process "IMU Calibration" in [score-addon-puara #95](https://github.com/ossia/score-addon-puara/pull/95). There are no packages to download until both are merged.
 
 ## Calibrate an instrument
 
