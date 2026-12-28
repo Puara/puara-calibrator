@@ -1,0 +1,83 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  scripts:
+    name: Test the scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Qt Quick Test
+        run: sudo apt-get update && sudo apt-get install -y qt6-declarative-dev-tools qml6-module-qttest qml6-module-qtquick
+      - run: tests/run.sh
+
+  package:
+    name: Package for ${{ matrix.platform }}
+    needs: scripts
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x86_64
+          - os: macos-latest
+            platform: macos-arm
+          - os: windows-latest
+            platform: windows
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      # The object "IMU Calibration" comes from ossia/score-addon-puara. Every
+      # plugin that the application does not use stays out of the package.
+      # score 3.9.1 does not build without its package manager.
+      - name: Build ossia score
+        id: score
+        uses: ossia/actions/custom-score-build@master
+        with:
+          score-ref: v3.9.1
+          cmake-options: >-
+            -DSCORE_ENABLE_ADDONS=score-addon-puara
+            -DSCORE_DISABLE_PLUGINS=score-plugin-faust,score-plugin-jit,score-plugin-vst,score-plugin-vst3,score-plugin-clap,score-plugin-lv2,score-plugin-pd,score-plugin-ysfx,score-plugin-controlsurface
+          macos-certificate-base64: ${{ secrets.MAC_CERT_B64 }}
+          macos-certificate-password: ${{ secrets.MAC_CERT_PASSWORD }}
+          macos-notarize-team-id: ${{ secrets.MAC_NOTARIZE_TEAM_ID }}
+          macos-notarize-apple-id: ${{ secrets.MAC_NOTARIZE_APPLE_ID }}
+          macos-notarize-password: ${{ secrets.MAC_NOTARIZE_PASSWORD }}
+
+      - name: Package the application
+        uses: ossia/actions/package-custom-app@master
+        with:
+          app-name: "Puara Calibrator"
+          app-organization: "SAT"
+          app-domain: "sat.qc.ca"
+          app-identifier: "ca.qc.sat.puara-calibrator"
+          app-description: "Calibration of the motion sensors of digital musical instruments"
+          app-copyright: "Société des Arts Technologiques"
+          app-version: "0.1.0"
+          app-environment: environment
+          app-png: "resources/icon.png"
+          app-ico: "resources/icon.ico"
+          app-icns: "resources/icon.icns"
+          qml-files: "qml"
+          score-build-id: ${{ steps.score.outputs.artifact-id }}
+          platforms: ${{ matrix.platform }}
+          macos-certificate-base64: ${{ secrets.MAC_CERT_B64 }}
+          macos-certificate-password: ${{ secrets.MAC_CERT_PASSWORD }}
+          macos-notarize-team-id: ${{ secrets.MAC_NOTARIZE_TEAM_ID }}
+          macos-notarize-apple-id: ${{ secrets.MAC_NOTARIZE_APPLE_ID }}
+          macos-notarize-password: ${{ secrets.MAC_NOTARIZE_PASSWORD }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: puara-calibrator-${{ matrix.platform }}
+          path: packages/
+          retention-days: 30

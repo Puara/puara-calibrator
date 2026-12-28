@@ -1,0 +1,14 @@
+module calibrator
+Instrument Instrument.qml
+Calibration Calibration.qml
+Recorder Recorder.qml
+Replay Replay.qml
+ActionButton Components/ActionButton.qml
+Card Components/Card.qml
+DirectionSphere Components/DirectionSphere.qml
+OrientationView Components/OrientationView.qml
+PacedCanvas Components/PacedCanvas.qml
+SensorCurves Components/SensorCurves.qml
+ResultTable Components/ResultTable.qml
+CalibrateView Views/CalibrateView.qml
+RecordingsView Views/RecordingsView.qml
